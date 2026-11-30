@@ -1,0 +1,9 @@
+FIX: GA panels without outgoing feeders
+1. Stop Uvicorn with Ctrl+C.
+2. Extract this ZIP into D:\Panel_Designer and replace drawing_engine\dynamic_ga.py.
+3. Run: & ".\.venv\Scripts\python.exe" -m pytest -q .\tests
+4. Restart Uvicorn: & ".\.venv\Scripts\python.exe" -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+5. Refresh http://127.0.0.1:8000/ui/ with Ctrl+F5.
+This patch changes only the GA drawing engine, not your existing routes.
+IMPORTANT: The previous test expecting exact string 'WIDTH  2400 mm' may still fail due to the upgraded dimension label '2400 mm WIDTH'. That assertion should be updated to check the actual label rather than weakening it to just the number.
+Component-only panels use schematic envelopes; manufacturer footprints and layout engineering are not verified.

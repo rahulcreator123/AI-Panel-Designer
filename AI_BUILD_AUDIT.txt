@@ -1,0 +1,86 @@
+AI PANEL DESIGNER - BUILD AUDIT
+=======================================================
+
+--- backend/main.py ---
+FunctionDef: root (line 25)
+
+--- backend/ai/ollama_client.py ---
+AST ERROR: invalid non-printable character U+FEFF (<unknown>, line 1)
+
+--- backend/ai/rag/engineering_rag.py ---
+AST ERROR: invalid non-printable character U+FEFF (<unknown>, line 1)
+
+--- backend/ai/rag/retriever.py ---
+AST ERROR: invalid non-printable character U+FEFF (<unknown>, line 1)
+
+--- backend/ai/rag/pdf_importer.py ---
+AST ERROR: invalid non-printable character U+FEFF (<unknown>, line 1)
+
+--- backend/api/routes/engineering_ai.py ---
+AST ERROR: invalid non-printable character U+FEFF (<unknown>, line 1)
+
+--- backend/api/routes/workspace.py ---
+CONFIG: ROOT
+CONFIG: STORE
+CONFIG: ID_PATTERN
+ClassDef: Circuit (line 24)
+ClassDef: PanelWorkspace (line 39)
+FunctionDef: _path (line 51)
+FunctionDef: _save (line 57)
+FunctionDef: _load (line 73)
+FunctionDef: _circuit_result (line 83)
+FunctionDef: create_workspace (line 142)
+FunctionDef: get_workspace (line 155)
+FunctionDef: update_workspace (line 160)
+FunctionDef: workspace_summary (line 173)
+FunctionDef: circuit_schedule (line 208)
+
+--- drawing_engine/output_generator.py ---
+CONFIG: DISCLAIMER
+FunctionDef: build_output_package (line 14)
+FunctionDef: _pdf_table (line 98)
+FunctionDef: make_pdf (line 120)
+FunctionDef: make_excel (line 191)
+FunctionDef: build_sld_layout (line 260)
+FunctionDef: make_dxf (line 328)
+
+--- frontend/index.html ---
+﻿<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1"> <title>AI Panel Designer</title> <style> :root{font-family:Inter,Segoe UI,Arial;color:#e8edf6;background:#0b1220} *{box-sizing:border-box}body{margin:0}header{padding:22px 5%;background:#111c30;border-bottom:1px solid #26354d;display:flex;justify-content:space-between;align-items:center} h1{font-size:22px;margin:0}small,.muted{color:#91a2ba}.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 75px)} nav{padding:25px 16px;background:#101a2b;border-right:1px solid #26354d} nav a{display:block;padding:12px;color:#b8c7dc;text-decoration:none;border-radius:7px;margin-bottom:5px} nav a:hover{background:#20304a;color:white} main{padding:30px;max-width:1400px;width:100%;margin:auto} h2{font-size:20px;margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:14px;margin:20px 0} .card,.panel{background:#142137;border:1px solid #293b56;border-radius:10px;padding:18px;margin-bottom:18px} .metric{font-size:25px;font-weight:700;margin-top:9px} label{display:block;font-size:13px;color:#aebed2;margin:12px 0 6px} input,select,textarea{width:100%;padding:11px;border-radius:6px;border:1px solid #354966;background:#0d182a;color:white} button{padding:10px 15px;background:#2878df;border:0;border-radius:6px;color:white;cursor:pointer;font-weight:600;margin:5px 5px 5px 0} button.secondary{background:#34465f}button:hover{filter:brightness(1.15)} .row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px;border-bottom:1px solid #2b3b54} .status{color:#f4c66a}.actions{display:flex;flex-wrap:wrap;gap:5px} #message{padding:10px;color:#91d8a8;white-space:pre-wrap} pre{white-space:pre-wrap;overflow:auto;color:#c7d6eb} @media(max-width:800px){.layout{grid-template-columns:1fr}nav{display:flex;overflow:auto;padding:8px}nav a{white-space:nowrap}.grid{grid-template-columns:repeat(2,1fr)}main{padding:15px}.row{grid-template-columns:1fr}} </style> </head> <body> <header><h1>⚡ AI Panel Designer</h1><small>Engineering workspace · Preliminary design</small></header> <div class="layout"> <nav> <a href="#project">Project</a><a href="#circuits">Circuits</a><a href="#summary">Calculations</a><a href="#sld">Single-line diagram</a><a href="#exports">Exports</a> </nav> <main> <section id="project" class="panel"> <h2>Projec
+
+--- DATASET FILE TYPES ---
+Total files: 1896
+Total GB: 6.89
+.metadata: 942
+.csv: 932
+.md: 5
+.parquet: 5
+(no extension): 4
+.tag: 4
+.json: 4
+Sample files:
+knowledge_base\raw_datasets\DGRI-Lab__SIIB-Time\Datasheet.md (0.03 MB)
+knowledge_base\raw_datasets\DGRI-Lab__SIIB-Time\README.md (0.05 MB)
+knowledge_base\raw_datasets\holyknight101__knowledgebase-electric_engineering_test_data\README.md (0.00 MB)
+knowledge_base\raw_datasets\holyknight101__knowledgebase-electric_engineering_test_data\reasoning_trace_data.parquet (0.45 MB)
+knowledge_base\raw_datasets\Lots-of-LoRAs__task695_mmmlu_answer_generation_electrical_engineering\README.md (0.00 MB)
+knowledge_base\raw_datasets\Noru1__EEReasonBench\README.md (0.01 MB)
+knowledge_base\raw_datasets\Noru1__EEReasonBench\data\train-00000-of-00001.parquet (0.48 MB)
+knowledge_base\raw_datasets\Noru1__EEReasonBench\.cache\huggingface\.gitignore (0.00 MB)
+knowledge_base\raw_datasets\Noru1__EEReasonBench\.cache\huggingface\CACHEDIR.TAG (0.00 MB)
+knowledge_base\raw_datasets\Noru1__EEReasonBench\.cache\huggingface\download\README.md.metadata (0.00 MB)
+knowledge_base\raw_datasets\Noru1__EEReasonBench\.cache\huggingface\trees\4199fead39e49a716a546d634d0ca737ca2f5be7.json (0.00 MB)
+knowledge_base\raw_datasets\Noru1__EEReasonBench\.cache\huggingface\download\data\train-00000-of-00001.parquet.metadata (0.00 MB)
+knowledge_base\raw_datasets\Lots-of-LoRAs__task695_mmmlu_answer_generation_electrical_engineering\data\test-00000-of-00001.parquet (0.02 MB)
+knowledge_base\raw_datasets\Lots-of-LoRAs__task695_mmmlu_answer_generation_electrical_engineering\data\train-00000-of-00001.parquet (0.04 MB)
+knowledge_base\raw_datasets\Lots-of-LoRAs__task695_mmmlu_answer_generation_electrical_engineering\data\valid-00000-of-00001.parquet (0.02 MB)
+
+--- KNOWLEDGE DATABASE ---
+documents: 1 rows
+sqlite_sequence: 2 rows
+chunks: 1161 rows
+chunks_fts: 1161 rows
+chunks_fts_data: 194 rows
+chunks_fts_idx: 182 rows
+chunks_fts_content: 1161 rows
+chunks_fts_docsize: 1161 rows
+chunks_fts_config: 1 rows

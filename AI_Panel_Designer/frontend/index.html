@@ -1,0 +1,317 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Panel Designer</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#0b1020; --panel:#141c30; --panel2:#1a2540;
+  --line:#293653; --text:#edf2ff; --muted:#9aa9c5;
+  --accent:#62a5ff; --green:#42d6a0; --yellow:#f4c66a;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:Segoe UI,Arial,sans-serif;
+}
+header {
+  padding:24px clamp(18px,4vw,52px);
+  border-bottom:1px solid var(--line);
+  background:#10182a;
+}
+header h1 { margin:0; font-size:25px }
+header p { margin:7px 0 0; color:var(--muted) }
+main { max-width:1250px; margin:auto; padding:28px 18px 60px }
+.panel {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:14px; padding:22px; margin-bottom:20px;
+}
+h2 { font-size:18px; margin:0 0 15px }
+textarea {
+  width:100%; min-height:155px; resize:vertical;
+  padding:16px; border:1px solid var(--line);
+  border-radius:10px; background:#0c1425;
+  color:var(--text); font:15px/1.6 Segoe UI,Arial;
+}
+button {
+  border:0; border-radius:9px; padding:12px 20px;
+  font-weight:650; cursor:pointer; font-size:14px;
+}
+.primary { background:var(--accent); color:#071326 }
+.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line) }
+button:disabled { opacity:.5; cursor:wait }
+.actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:13px }
+.hint { color:var(--muted); font-size:13px; line-height:1.6 }
+#status { margin-top:15px; color:var(--muted); white-space:pre-wrap }
+#status.error { color:#ff9292 }
+#status.success { color:var(--green) }
+.hidden { display:none !important }
+.grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:12px; margin-bottom:18px;
+}
+.metric {
+  background:#0e1729; border:1px solid var(--line);
+  border-radius:10px; padding:15px;
+}
+.metric small { color:var(--muted); display:block; margin-bottom:8px }
+.metric strong { font-size:23px }
+.table-wrap { overflow-x:auto }
+table { border-collapse:collapse; width:100%; min-width:650px }
+th,td { padding:12px; border-bottom:1px solid var(--line); text-align:left }
+th { color:var(--muted); font-size:12px; text-transform:uppercase }
+td { font-size:14px }
+.diagram { overflow-x:auto; background:#0c1425; border-radius:10px; padding:12px }
+.diagram svg { width:100%; min-width:650px; height:auto; display:block }
+.warning {
+  padding:12px 14px; margin:8px 0; border-left:3px solid var(--yellow);
+  background:#292315; color:#f5dfaa; border-radius:5px; font-size:13px;
+}
+.downloads { display:flex; flex-wrap:wrap; gap:10px }
+.downloads a {
+  color:#b9d7ff; background:#172642; padding:12px 16px;
+  border:1px solid #314a70; border-radius:8px; text-decoration:none;
+}
+.downloads a:hover { background:#20385e }
+pre {
+  overflow:auto; max-height:350px; padding:15px;
+  background:#0b1322; border:1px solid var(--line);
+  border-radius:9px; color:#c8d8f5; font-size:12px;
+}
+footer { color:var(--muted); text-align:center; padding:20px; font-size:12px }
+</style>
+</head>
+<body>
+<header>
+  <h1>AI Panel Designer</h1>
+  <p>Natural-language electrical panel design powered by your local Qwen model</p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Describe your electrical panel</h2>
+    <textarea id="prompt" placeholder="Example: Create a preliminary 415 V, 3-phase, 50 Hz MCC with one 75 kW motor, two 30 kW motors and four 5.5 kW motors. PF 0.85, efficiency 0.90. Use separate outgoing feeders for each motor group."></textarea>
+    <div class="actions">
+      <button class="primary" id="generate">Generate panel design</button>
+      <button class="secondary" id="example">Load example</button>
+      <button class="secondary" id="clear">Clear</button>
+    </div>
+    <div id="status">Ready. Enter your panel requirements to begin.</div>
+    <p class="hint">The AI extracts the requirements. Engineering calculations are performed by the backend. Missing critical inputs should be supplied before a workspace is created.</p>
+  </section>
+
+  <section id="results" class="hidden">
+    <section class="panel">
+      <h2>Design summary</h2>
+      <div class="grid" id="metrics"></div>
+      <div id="projectInfo" class="hint"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Outgoing circuit schedule</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Tag</th><th>Description</th><th>Power</th>
+            <th>Quantity</th><th>Current / unit</th><th>Total current</th>
+          </tr></thead>
+          <tbody id="circuits"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Preliminary single-line diagram</h2>
+      <p class="hint">Functional representation only. Protective devices and busbar ratings are not selected or verified.</p>
+      <div class="diagram" id="diagram"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Engineering warnings</h2>
+      <div id="warnings"></div>
+      <p class="hint" id="engineeringNotice"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Generated files</h2>
+      <div class="downloads" id="downloads"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Full design response</h2>
+      <details>
+        <summary style="cursor:pointer;color:#b9d7ff">View extracted project and engineering data</summary>
+        <pre id="raw"></pre>
+      </details>
+    </section>
+  </section>
+</main>
+
+<footer>AI Panel Designer · Local Ollama model · Preliminary engineering output only</footer>
+
+<script>
+const examplePrompt =
+`Create a preliminary 415 V, 3-phase, 50 Hz motor control centre.
+Include:
+- One 75 kW motor, power factor 0.85, efficiency 0.90
+- Two 30 kW motors, power factor 0.85, efficiency 0.90
+- Four 5.5 kW motors, power factor 0.85, efficiency 0.90
+Use separate outgoing feeders for the three motor groups.`;
+
+const el = id => document.getElementById(id);
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[c]));
+
+el("example").addEventListener("click", () => {
+  el("prompt").value = examplePrompt;
+});
+el("clear").addEventListener("click", () => {
+  el("prompt").value = "";
+  el("results").classList.add("hidden");
+  el("status").textContent = "Ready.";
+  el("status").className = "";
+});
+
+function metric(label, value) {
+  return `<div class="metric"><small>${escapeHtml(label)}</small><strong>${escapeHtml(value)}</strong></div>`;
+}
+
+function renderDiagram(sld) {
+  const feeders = sld.feeders || [];
+  const height = Math.max(300, 170 + feeders.length * 105);
+  const xBus = 310;
+  let svg = `<svg viewBox="0 0 960 ${height}" role="img" aria-label="Preliminary single line diagram">
+    <text x="30" y="35" fill="#edf2ff" font-size="19" font-weight="bold">${escapeHtml(sld.panel_name || "Panel")}</text>
+    <text x="30" y="60" fill="#9aa9c5" font-size="13">${escapeHtml(sld.system_voltage_v)} V · ${escapeHtml(sld.phase_count)} phase</text>
+    <rect x="30" y="95" width="180" height="62" rx="8" fill="#172642" stroke="#62a5ff"/>
+    <text x="120" y="120" fill="#edf2ff" font-size="13" text-anchor="middle">INCOMING SUPPLY</text>
+    <text x="120" y="140" fill="#f4c66a" font-size="11" text-anchor="middle">Rating not specified</text>
+    <path d="M210 126 H${xBus}" stroke="#62a5ff" stroke-width="3" fill="none"/>
+    <rect x="230" y="95" width="80" height="62" rx="7" fill="#292315" stroke="#f4c66a"/>
+    <text x="270" y="120" fill="#edf2ff" font-size="11" text-anchor="middle">INCOMER</text>
+    <text x="270" y="139" fill="#f4c66a" font-size="10" text-anchor="middle">Not selected</text>
+    <path d="M310 126 H${xBus}" stroke="#62a5ff" stroke-width="3"/>
+    <path d="M${xBus} 126 V${height-35}" stroke="#62a5ff" stroke-width="5"/>
+    <text x="${xBus+15}" y="105" fill="#9aa9c5" font-size="12">BUSBAR · NOT RATED</text>`;
+  feeders.forEach((f,i) => {
+    const y = 190 + i*105;
+    svg += `<path d="M${xBus} ${y} H420" stroke="#62a5ff" stroke-width="2" fill="none"/>
+      <rect x="420" y="${y-27}" width="160" height="54" rx="7" fill="#172642" stroke="#62a5ff"/>
+      <text x="500" y="${y-5}" text-anchor="middle" fill="#edf2ff" font-size="13">${escapeHtml(f.tag)}</text>
+      <text x="500" y="${y+13}" text-anchor="middle" fill="#f4c66a" font-size="11">CB not selected</text>
+      <path d="M580 ${y} H650" stroke="#62a5ff" stroke-width="2"/>
+      <rect x="650" y="${y-27}" width="270" height="54" rx="7" fill="#142b2a" stroke="#42d6a0"/>
+      <text x="785" y="${y-5}" text-anchor="middle" fill="#edf2ff" font-size="13">${escapeHtml(f.tag)} · ${escapeHtml(f.power_kw)} kW</text>
+      <text x="785" y="${y+13}" text-anchor="middle" fill="#9fe8cf" font-size="11">${escapeHtml(f.current_a)} A · ${escapeHtml(f.phase_count)} phase</text>`;
+  });
+  svg += `<text x="30" y="${height-12}" fill="#9aa9c5" font-size="11">PRELIMINARY · NOT FOR CONSTRUCTION</text></svg>`;
+  el("diagram").innerHTML = svg;
+}
+
+function renderResult(data) {
+  if (!data.project || !data.summary) {
+    el("results").classList.add("hidden");
+    return;
+  }
+
+  const p = data.project;
+  const s = data.summary;
+  el("results").classList.remove("hidden");
+
+  el("metrics").innerHTML =
+    metric("Connected load", `${s.total_connected_load_kw} kW`) +
+    metric("Circuit groups", s.circuit_count) +
+    metric("Sum of circuit currents", `${s.sum_of_circuit_currents_a} A`) +
+    metric("Engineering status", s.status);
+
+  el("projectInfo").textContent =
+    `${p.project_name} · ${p.panel_name} · ${p.system_voltage_v} V · ${p.frequency_hz} Hz · Project ID: ${p.project_id}`;
+
+  el("circuits").innerHTML = (s.circuits || []).map(c => `
+    <tr>
+      <td>${escapeHtml(c.tag)}</td>
+      <td>${escapeHtml(c.description)}</td>
+      <td>${escapeHtml(c.total_power_kw)} kW</td>
+      <td>${escapeHtml(c.quantity)}</td>
+      <td>${escapeHtml(c.calculated_current_a_per_unit)} A</td>
+      <td>${escapeHtml(c.calculated_current_a_total)} A</td>
+    </tr>`).join("");
+
+  renderDiagram(data.single_line_diagram || {});
+
+  const warnings = data.single_line_diagram?.warnings || [];
+  el("warnings").innerHTML = warnings.length
+    ? warnings.map(w => `<div class="warning">${escapeHtml(w)}</div>`).join("")
+    : '<div class="hint">No SLD warnings returned.</div>';
+
+  el("engineeringNotice").textContent =
+    data.engineering_notice || s.notice || "";
+
+  const base = `/api/workspace/designs/${encodeURIComponent(p.project_id)}/export/`;
+  el("downloads").innerHTML = `
+    <a href="${base}pdf" target="_blank">Download PDF</a>
+    <a href="${base}xlsx" target="_blank">Download Excel</a>
+    <a href="${base}dxf" target="_blank">Download DXF</a>
+    <a href="/api/workspace/designs/${encodeURIComponent(p.project_id)}" target="_blank">View workspace JSON</a>`;
+
+  el("raw").textContent = JSON.stringify(data, null, 2);
+}
+
+el("generate").addEventListener("click", async () => {
+  const prompt = el("prompt").value.trim();
+  if (prompt.length < 10) {
+    el("status").textContent = "Please describe the panel and its electrical requirements.";
+    el("status").className = "error";
+    return;
+  }
+
+  const button = el("generate");
+  button.disabled = true;
+  button.textContent = "Generating...";
+  el("status").textContent = "Sending requirements to the local AI model...";
+  el("status").className = "";
+  el("results").classList.add("hidden");
+
+  try {
+    const response = await fetch("/api/ai/design-from-prompt", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt})
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || data.message || `HTTP ${response.status}`);
+    }
+
+    if (data.status === "NEEDS_INFORMATION") {
+      el("status").textContent =
+        "More information is required:\n" +
+        (data.missing_fields || []).map(x => "• " + x).join("\n") +
+        "\n\nPlease add these details to your prompt and try again.";
+      el("status").className = "error";
+      return;
+    }
+
+    if (data.status !== "PRELIMINARY_DESIGN_CREATED") {
+      throw new Error(data.message || "The AI did not create a design.");
+    }
+
+    renderResult(data);
+    el("status").textContent =
+      `Preliminary design created successfully using ${data.model || "local AI"}.`;
+    el("status").className = "success";
+  } catch (error) {
+    el("status").textContent = "Design generation failed: " + error.message;
+    el("status").className = "error";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Generate panel design";
+  }
+});
+</script>
+</body>
+</html>
