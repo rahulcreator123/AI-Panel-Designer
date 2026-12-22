@@ -104,6 +104,16 @@ describe('PanelForge engineering engine', () => {
     expect(makeGaSvg(result)).toContain(result.feeders[count - 1].tag);
   });
 
+  test('keeps maximum-size diagrams within their calculated canvases', () => {
+    const spec = parseRequirements('Design a 415V three phase MDB with 250 outgoing feeders');
+    const sld = calculateSldLayout(spec);
+    const ga = calculateGaLayout(spec);
+    expect(sld.height).toBeGreaterThan(8192);
+    expect(makeSldSvg(spec)).toContain('FDR-250');
+    expect(ga.overflowFeeders).toHaveLength(spec.feeders.length - ga.capacity);
+    expect(makeGaSvg(spec)).toContain('FDR-250');
+  });
+
   test('reports diagram overflow instead of dropping feeder identities', () => {
     const spec = parseRequirements('Design a 3200A MDB 8000 x 2400 x 1200 mm, 415V 3-phase 50Hz, 100 outgoing feeders');
     const layout = calculateGaLayout(spec);

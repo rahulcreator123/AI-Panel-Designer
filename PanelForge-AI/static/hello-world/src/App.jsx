@@ -193,7 +193,7 @@ function DrawingPreview({ title, content, label }) {
     const widthAtFit = frame.clientWidth;
     const heightAtFit = widthAtFit * (viewBox[3] / viewBox[2]);
     const fitScale = Math.min(1, frame.clientHeight / heightAtFit);
-    setZoom(Math.max(0.1, fitScale));
+    setZoom(Math.max(0.01, fitScale));
     frame.scrollLeft = 0;
     frame.scrollTop = 0;
   };
@@ -310,34 +310,42 @@ function App() {
     let subscription;
     let active = true;
     const fetchContext = async () => {
-      if (!active) return;
+      if (!active) return false;
       setLoadingContext(true);
       setContextError('');
       try {
         const context = await invoke('fetchIssueContext');
-        if (!active) return;
+        if (!active) return false;
+        if (!context) {
+          setIssueContext(null);
+          return false;
+        }
         setIssueContext(context);
         setSpec((current) => ({
           ...current,
           projectName: context.project ? `${context.project} - ${context.key}` : current.projectName,
         }));
-      } catch (requestError) {
-        if (!active) return;
+        return true;
+      } catch {
+        if (!active) return false;
         setIssueContext(null);
         setContextError('Jira issue context could not be loaded. The design workspace remains available.');
+        return false;
       } finally {
         if (active) setLoadingContext(false);
       }
     };
-    fetchContext();
-    events.on('JIRA_ISSUE_CHANGED', fetchContext).then((result) => {
-      if (!active) {
-        if (result && result.unsubscribe) result.unsubscribe();
-        return;
-      }
-      subscription = result;
-    }).catch(() => {
-      if (active) setContextError('Jira issue-change notifications are unavailable.');
+    fetchContext().then((hasIssueContext) => {
+      if (!active || !hasIssueContext) return;
+      events.on('JIRA_ISSUE_CHANGED', fetchContext).then((result) => {
+        if (!active) {
+          if (result && result.unsubscribe) result.unsubscribe();
+          return;
+        }
+        subscription = result;
+      }).catch(() => {
+        if (active) setContextError('Jira issue-change notifications are unavailable.');
+      });
     });
     return () => {
       active = false;
@@ -723,7 +731,7 @@ function App() {
         <div className="issue-context" aria-live="polite">
           {loadingContext ? 'Loading Jira context...' : issueContext ? (
             <><strong>{issueContext.key}</strong><span>{issueContext.summary || 'Issue context available'}</span></>
-          ) : <span>Jira context unavailable</span>}
+          ) : <span>{contextError ? 'Jira context unavailable' : 'Full-page design workspace'}</span>}
           {contextError && <span className="context-error" role="status">{contextError}</span>}
         </div>
       </header>

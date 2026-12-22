@@ -1,5 +1,6 @@
 # dependencies
 /node_modules
+/.artifacts
 
 # production build artifacts are required by the Forge manifest
 

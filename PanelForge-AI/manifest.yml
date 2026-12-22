@@ -1,4 +1,11 @@
 modules:
+  jira:globalPage:
+    - key: panelforge-ai-global-page
+      resource: main
+      resolver:
+        function: resolver
+      title: PanelForge AI
+      layout: blank
   jira:issuePanel:
     - key: panelforge-ai-panel
       resource: main

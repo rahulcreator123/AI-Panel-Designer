@@ -87,7 +87,7 @@ textarea:focus, input:focus, select:focus { border-color: #4c9aff; }
 .svg-frame { min-height: 340px; max-height: 560px; overflow: auto; background: #fff; touch-action: none; user-select: none; cursor: grab; }
 .svg-frame:active { cursor: grabbing; }
 .svg-frame:fullscreen { width: 100vw; height: 100vh; max-height: none; background: #fff; }
-.svg-content { min-width: 280px; }
+.svg-content { min-width: 0; }
 .svg-frame svg { display: block; width: 100%; height: auto; min-width: 0; background: #fff; }
 .viewer-message { min-height: 0; color: var(--muted); font-size: 11px; padding: 0 10px; }
 .viewer-message:not(:empty) { min-height: 28px; padding-top: 6px; }

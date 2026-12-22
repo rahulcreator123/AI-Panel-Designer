@@ -2,25 +2,30 @@
   "name": "jira-issue-panel-custom-ui-static",
   "version": "0.2.74-next.6",
   "private": true,
-  "homepage": ".",
   "dependencies": {
-    "@atlaskit/css-reset": "^6.6.2",
-    "@forge/bridge": "7.5.1-next.6",
+    "@forge/bridge": "7.5.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
-    "react": "^16",
-    "react-dom": "^16"
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "react-scripts": "^5.0.1"
+    "@vitejs/plugin-react": "^5.2.0",
+    "jsdom": "^31.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "prosemirror-view": "^1.42.3"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
+    "start": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "vitest run",
     "test:browser": "playwright test",
-    "eject": "react-scripts eject"
+    "preview": "vite preview --host 127.0.0.1"
   },
   "browserslist": {
     "production": [

@@ -257,6 +257,15 @@ test('renders both required designs, inspects layouts, and verifies every client
     const diagram = page.locator('[aria-label^="Single Line Diagram drawing preview"] svg');
     await expect(diagram).toContainText(`FDR-${String(count).padStart(2, '0')}`);
     await assertNoDiagramCollisions(page);
+    if (count === 100) {
+      await page.getByRole('button', { name: 'Fit to view' }).first().click();
+      const frame = page.locator('.svg-frame').first();
+      await expect.poll(() => frame.evaluate((element) => {
+        const drawing = element.querySelector('svg');
+        return drawing.getBoundingClientRect().height - element.clientHeight;
+      })).toBeLessThanOrEqual(1);
+      await page.getByRole('button', { name: 'Reset' }).first().click();
+    }
   }
 
   await generateDesign(page, 'Design an MDB with 1 outgoing feeder', 1);
@@ -279,4 +288,28 @@ test('renders both required designs, inspects layouts, and verifies every client
     path: path.join(screenshotDirectory, `${browserName}-mobile.png`),
     fullPage: true,
   });
+});
+
+test('supports the full-page workspace without Jira issue context', async ({ page }) => {
+  await page.addInitScript(() => {
+    globalThis.__bridge = {
+      callBridge: async (method) => {
+        if (method === 'on' || method === 'onPublic') return { unsubscribe() {} };
+        if (method === 'invoke') return null;
+        return null;
+      },
+    };
+  });
+  await page.goto('/');
+  await expect(page.getByText('Full-page design workspace')).toBeVisible();
+  await generateDesign(page, CASE_A, 8);
+  await expect(page.getByRole('heading', { name: 'Design preview' })).toBeVisible();
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download SLD SVG' }).click(),
+  ]);
+  const file = await download.path();
+  expect(await download.failure()).toBeNull();
+  expect((await fs.readFile(file)).length).toBeGreaterThan(100);
 });

@@ -3,7 +3,9 @@ import api, { route } from '@forge/api';
 const resolver = new Resolver();
 
 resolver.define('fetchIssueContext', async (req) => {
-  const key = req.context.extension.issue.key;
+  const key = req?.context?.extension?.issue?.key;
+  if (!key) return null;
+
   const fields = 'summary,description,issuetype,status,assignee,labels,project';
   const res = await api.asUser().requestJira(
     route`/rest/api/3/issue/${key}?fields=${fields}`,
